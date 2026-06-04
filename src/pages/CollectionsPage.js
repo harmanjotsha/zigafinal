@@ -185,52 +185,62 @@ export default function ArtistTypeScrollPage() {
       </div> */}
 
       {/* LAYOUT */}
-      <div className="relative z-10 h-full grid grid-cols-1 md:grid-cols-[1fr_2fr_1fr] px-4 md:px-10">
+      <div className="relative z-10 h-full flex flex-col md:grid md:grid-cols-[0.8fr_1fr_0.8fr] px-3 sm:px-6 md:px-8 lg:px-10 py-6 md:py-0 gap-4 md:gap-0">
 
-        {/* LEFT PANEL – MINIMAL */}
-        <div className="flex flex-col justify-center items-center">
-          <div className="text-xs tracking-[0.35em] text-gray-400 rotate-90 origin-left font-bold">
+        {/* LEFT PANEL – MINIMAL (HIDDEN ON MOBILE) */}
+        <div className="hidden md:flex flex-col justify-center items-center">
+          <div className="text-[10px] sm:text-xs tracking-[0.35em] text-gray-400 rotate-90 origin-left font-bold whitespace-nowrap">
             CURATED ART COLLECTION
           </div>
         </div>
 
         {/* CENTER – CIRCLES */}
         <div className="
-          relative w-full h-[650px] md:h-[500px]
-          flex items-end justify-center
-          mt-20 md:mt-0
-          lg:items-center lg:justify-center"
+          relative w-full h-[280px] sm:h-[350px] md:h-[500px] lg:h-[650px]
+          flex items-center justify-center
+          mt-4 sm:mt-8 md:mt-0"
         >
-          <div className="relative w-full h-[650px]">
+          <div className="relative w-full h-[250px] sm:h-[300px] md:h-[400px] flex justify-center items-center">
             {artistTypes.map((type, index) => {
-              const offset = index - activeIndex;
-              const x = offset * 190;
-              const y = Math.abs(offset) * 80;
-              const scale = offset === 0 ? 1 : 0.7;
-              const opacity = Math.abs(offset) > 2 ? 0 : 1;
-              const isActive = offset === 0;
+              const isActive = index === activeIndex;
+              const totalItems = artistTypes.length;
+              
+              // Create rotating semicircle orbit effect
+              const angleStep = 180 / (totalItems - 1);
+              const baseAngle = index * angleStep - 90;
+              
+              // Add rotation offset based on activeIndex for orbital motion
+              const rotationOffset = activeIndex * angleStep;
+              const angle = baseAngle - rotationOffset;
+              
+              const radius = window.innerWidth < 640 ? 100 : window.innerWidth < 768 ? 150 : 280;
+              
+              // Calculate x, y position on the rotating semicircle
+              const x = Math.cos((angle * Math.PI) / 180) * radius;
+              const y = Math.sin((angle * Math.PI) / 180) * radius + radius * 0.5;
+              
+              // Scale and visual hierarchy
+              const scale = isActive ? 1.35 : 0.75;
+              const opacity = isActive ? 1 : 0.65;
+              const zIndex = isActive ? 50 : 10 - Math.abs(index - activeIndex);
 
               return (
                 <div
                   key={type.label}
-                  onClick={() =>
-                    offset === 0 && navigate(`/artists/${type.slug}`)
-                  }
-                  className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 transition-all duration-500 ease-out cursor-pointer"
+                  className="absolute transition-all duration-[1500ms] ease-in-out cursor-pointer flex flex-col items-center"
                   style={{
-                    top: "calc(110% + 120px)",
                     transform: `translate(${x}px, ${y}px) scale(${scale})`,
                     opacity,
-                    zIndex: 10 - Math.abs(offset),
+                    zIndex,
                   }}
                 >
                   <div
-                    className={`artist-circle w-28 h-28 rounded-full overflow-hidden shadow-xl transition-all duration-500 ${isActive ? "ring-4 ring-yellow-400 shadow-yellow-400/40" : ""}`}
+                    className={`rounded-full overflow-hidden shadow-xl transition-all duration-[1500ms] ease-in-out ${isActive ? "w-20 sm:w-24 md:w-28 lg:w-32 h-20 sm:h-24 md:h-28 lg:h-32 ring-4 ring-yellow-400 shadow-[0_0_30px_rgba(250,204,21,0.8)]" : "w-14 sm:w-18 md:w-20 lg:w-24 h-14 sm:h-18 md:h-20 lg:h-24 ring-2 ring-gray-500 hover:ring-yellow-300"}`}
                   >
                     <img src={type.image} alt={type.label} className="w-full h-full object-cover" />
                   </div>
 
-                  <div className="mt-2 text-center text-sm drop-shadow-lg">
+                  <div className="mt-2 sm:mt-3 text-center text-[11px] sm:text-xs md:text-sm drop-shadow-lg font-semibold">
                     {type.label}
                   </div>
                 </div>
@@ -240,20 +250,20 @@ export default function ArtistTypeScrollPage() {
         </div>
 
         {/* RIGHT PANEL */}
-        <div className="flex flex-col justify-start items-center gap-4 mt-8 px-4 sm:px-6 md:px-8 w-full">
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold leading-relaxed text-center">
+        <div className="flex flex-col justify-center md:justify-start items-center gap-2 sm:gap-3 md:gap-4 mt-4 sm:mt-6 md:mt-8 px-2 sm:px-4 md:px-6 lg:px-8 w-full md:min-h-[200px]">
+          <h2 className="text-base sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl font-semibold leading-tight sm:leading-relaxed text-center max-w-full md:max-w-none">
             {artistTypes[activeIndex].label}
           </h2>
-          <p className="text-sm text-gray-300 leading-relaxed text-center max-w-3xl">
+          <p className="text-xs sm:text-sm text-gray-300 leading-relaxed sm:leading-relaxed text-center max-w-full md:max-w-full lg:max-w-3xl line-clamp-4 sm:line-clamp-none">
             {artistTypes[activeIndex].description}
           </p>
         </div>
 
         {/* COUNTER */}
-        <div className="absolute bottom-6 right-10 z-50 flex flex-col items-end gap-3">
+        <div className="absolute bottom-3 sm:bottom-6 right-4 sm:right-6 md:right-8 lg:right-10 z-50 flex flex-col items-end gap-2 sm:gap-3">
 
           {/* Number */}
-          <div className="text-sm tracking-widest text-white">
+          <div className="text-xs sm:text-sm tracking-widest text-white font-medium">
             {String(activeIndex + 1).padStart(2, "0")} / {String(artistTypes.length).padStart(2, "0")}
           </div>
 

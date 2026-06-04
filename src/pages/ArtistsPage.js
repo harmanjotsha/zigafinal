@@ -129,110 +129,71 @@ export default function ArtistsPage() {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      {/* MOBILE BACKGROUND - Top section only */}
-      <div className="md:hidden absolute top-0 left-0 right-0 h-32 z-0 overflow-hidden">
+      {/* BACKGROUND */}
+      <div className="absolute inset-0 overflow-hidden z-0">
         <img
           src={activeArtist.image}
           alt="bg-blur"
-          className="w-full h-full object-cover blur-sm opacity-75"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-black/40 to-black/70" />
-      </div>
-
-      {/* DESKTOP BACKGROUND - Full screen */}
-      <div className="hidden md:block absolute inset-0 z-0">
-        <img
-          src={activeArtist.image}
-          alt="bg-blur"
-          className="absolute inset-0 w-full h-full object-cover blur-xl scale-110"
+          className="absolute inset-0 w-full h-full object-cover blur-2xl scale-110"
         />
         <img
           src={activeArtist.image}
           alt="background"
-          className="absolute inset-0 w-full h-full object-contain opacity-70"
+          className="absolute inset-0 w-full h-full object-contain opacity-60"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/60 to-black/80" />
+        <div className="absolute inset-0 bg-black/70 pointer-events-none" />
       </div>
 
-      {/* MOBILE GRADIENT OVERLAY */}
-      <div className="md:hidden absolute top-0 left-0 right-0 h-full bg-gradient-to-b from-black/30 via-black/60 to-black z-5 pointer-events-none" />
-
       {/* Artist Counter - Top Right */}
-      <div className="absolute top-4 md:top-6 right-4 md:right-10 z-30 flex flex-col items-end">
-        <div className="text-xs md:text-sm text-gray-300 tracking-widest font-bold bg-black/40 px-3 py-1 rounded-full">
+      <div className="absolute top-4 md:top-6 right-4 md:right-10 z-30">
+        <div className="text-xs md:text-sm text-white tracking-widest font-bold bg-black/40 px-3 py-1 rounded-full">
           {String(activeIndex + 1).padStart(2, "0")} / {String(artists.length).padStart(2, "0")}
         </div>
       </div>
 
-      {/* MAIN CONTENT - MOBILE VERTICAL LAYOUT */}
-      <div className="md:hidden relative z-20 w-full flex-1 pb-4 px-4 flex flex-col gap-4 overflow-y-auto show-scrollbar"
-      style={{ height: 'calc(100vh - 128px)', paddingTop: '8px' }}>
-        {/* Artist Info */}
-        <div className="space-y-3">
-          <button
-            onClick={() => navigate("/")}
-            className="flex items-center gap-1 text-sm text-yellow-400 hover:text-yellow-300 font-bold transition"
-          >
-            ← Back
-          </button>
+      {/* MOBILE LAYOUT - VERTICAL STACKING */}
+      <div className="md:hidden relative z-10 w-full pt-4 pb-32 px-4 flex flex-col gap-5 overflow-y-auto show-scrollbar" style={{ height: 'calc(100vh - 128px)' }}>
+        {/* Back Button */}
+        <button
+          onClick={() => navigate("/")}
+          className="flex items-center gap-1 text-base text-yellow-400 hover:text-yellow-300 font-bold transition"
+        >
+          ← Back
+        </button>
 
-          <div className="space-y-1">
-            <h1 className="text-2xl font-black">
-              {activeArtist.name}
-            </h1>
-            <p className="text-sm text-yellow-400 capitalize font-bold">
-              {type.toUpperCase()}
+        {/* Title & Type */}
+        <div className="text-center space-y-3">
+          <h2 className="text-4xl font-black text-white">{activeArtist.name}</h2>
+          <p className="text-sm text-yellow-400 font-bold uppercase tracking-wider">{type.toUpperCase()}</p>
+          <div className="w-14 h-1 bg-yellow-400 mx-auto"></div>
+        </div>
+
+        {/* Main Image */}
+        <div className="flex justify-center py-6">
+          <div className="w-56 h-56 rounded-xl overflow-hidden shadow-lg border-2 border-yellow-400 flex-shrink-0">
+            <img src={activeArtist.image} alt={activeArtist.name} className="w-full h-full object-cover" />
+          </div>
+        </div>
+
+        {/* About Artist */}
+        <div className="space-y-3 border-t border-gray-600 pt-4">
+          <h3 className="text-base font-black text-yellow-400 uppercase">📖 About</h3>
+          <p className="text-sm text-gray-300 leading-relaxed">
+            {activeArtist.bio}
+          </p>
+        </div>
+
+        {/* Location Info */}
+        {activeArtist.location && (
+          <div className="space-y-3 border-t border-gray-600 pt-4">
+            <h3 className="text-base font-black text-yellow-400 uppercase">📍 Location</h3>
+            <p className="text-sm text-gray-300 leading-relaxed">
+              {activeArtist.location}
             </p>
           </div>
+        )}
 
-          {activeArtist.location && (
-            <div className="space-y-1 border-t border-gray-600 pt-2">
-              <p className="text-xs text-yellow-400 font-bold uppercase">Location</p>
-              {(() => {
-                const [city, country] = activeArtist.location.split(", ");
-                return (
-                  <div className="text-xs text-gray-300">
-                    <p>{city}</p>
-                    <p>{country}</p>
-                  </div>
-                );
-              })()}
-            </div>
-          )}
-
-          <div className="space-y-1 border-t border-gray-600 pt-2">
-            <p className="text-xs text-yellow-400 font-bold uppercase">About</p>
-            <div className="overflow-x-auto show-scrollbar">
-              <p className="text-xs text-gray-300 leading-relaxed whitespace-normal">
-                {activeArtist.bio}
-              </p>
-            </div>
-          </div>
-
-          {activeArtist.education && (
-            <div className="space-y-1 border-t border-gray-600 pt-2">
-              <p className="text-xs text-yellow-400 font-bold uppercase">Education</p>
-              <div className="overflow-x-auto show-scrollbar">
-                <p className="text-xs text-gray-300 leading-relaxed whitespace-normal">
-                  {activeArtist.education}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Main Artist Image */}
-        <div className="flex justify-center py-4">
-          <div className="w-48 h-48 rounded-2xl overflow-hidden border-4 border-yellow-400 shadow-lg shadow-yellow-400/50 flex-shrink-0">
-            <img
-              src={activeArtist.image}
-              alt={activeArtist.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-
-        {/* Artwork Details for Mobile */}
+        {/* Artwork Details */}
         {(artworkMeta[activeArtist.slug] && (() => {
           const artworkSlug = Object.keys(artworkMeta[activeArtist.slug])[0];
           const artwork = artworkMeta[activeArtist.slug][artworkSlug];
@@ -241,135 +202,119 @@ export default function ArtistsPage() {
             : artwork;
 
           return (
-            <div className="space-y-3 border-t border-gray-600 pt-4">
-              <div className="space-y-1">
-                <h3 className="text-xs font-black text-yellow-400 uppercase">Title</h3>
-                <p className="text-xs text-gray-300">{artworkDetails.title || "Untitled"}</p>
+            <div className="space-y-4 border-t border-gray-600 pt-4">
+              <div className="space-y-2">
+                <h3 className="text-base font-black text-yellow-400 uppercase">🎨 Featured Work</h3>
+                <p className="text-sm font-semibold text-gray-100">{artworkDetails.title || "Untitled"}</p>
               </div>
-
               {artworkDetails.description && (
-                <div className="space-y-1 border-t border-gray-600 pt-2">
-                  <h3 className="text-xs font-black text-yellow-400 uppercase">Description</h3>
-                  <div className="overflow-x-auto show-scrollbar">
-                    <p className="text-xs text-gray-300 leading-relaxed whitespace-normal">{artworkDetails.description}</p>
-                  </div>
+                <div className="space-y-2">
+                  <h3 className="text-base font-black text-yellow-400 uppercase">Description</h3>
+                  <p className="text-sm text-gray-300 leading-relaxed">{artworkDetails.description}</p>
                 </div>
               )}
-
-              {(artworkDetails.category || artworkDetails.style) && (
-                <div className="space-y-1 border-t border-gray-600 pt-2">
-                  <h3 className="text-xs font-black text-yellow-400 uppercase">Details</h3>
-                  <div className="text-xs text-gray-300 space-y-1">
-                    {artworkDetails.category && <p>📌 Category: {artworkDetails.category}</p>}
-                    {artworkDetails.style && <p>🎨 Style: {artworkDetails.style}</p>}
-                  </div>
+              {(artworkDetails.category || artworkDetails.style || artworkDetails.year) && (
+                <div className="text-sm text-gray-100 space-y-2">
+                  {artworkDetails.category && <p>📌 <span className="text-yellow-400 font-semibold">Category:</span> {artworkDetails.category}</p>}
+                  {artworkDetails.style && <p>🎭 <span className="text-yellow-400 font-semibold">Style:</span> {artworkDetails.style}</p>}
+                  {artworkDetails.year && <p>📅 <span className="text-yellow-400 font-semibold">Year:</span> {artworkDetails.year}</p>}
                 </div>
               )}
             </div>
           );
-        })()) || (
-          <div className="space-y-2 border-t border-gray-600 pt-4">
-            <h3 className="text-xs font-black text-yellow-400 uppercase">Overview</h3>
-            <p className="text-xs text-gray-300 leading-relaxed">{activeArtist.bio}</p>
+        })())}
+
+        {/* Artist Thumbnails Carousel - Mobile & Responsive */}
+        <div className="md:hidden border-t border-gray-600 pt-6 flex justify-center pb-4">
+          <div className="relative w-full h-64 flex justify-center items-center">
+            {artists.map((artist, index) => {
+              const isActive = index === activeIndex;
+              const totalItems = artists.length;
+              
+              // Create rotating semicircle orbit effect for mobile
+              const angleStep = 180 / (totalItems - 1);
+              const baseAngle = index * angleStep - 90;
+              
+              // Add rotation offset based on activeIndex for orbital motion
+              const rotationOffset = activeIndex * angleStep;
+              const angle = baseAngle - rotationOffset;
+              
+              const radius = 200;
+              
+              // Calculate x, y position on the rotating semicircle
+              const x = Math.cos((angle * Math.PI) / 180) * radius;
+              const y = Math.sin((angle * Math.PI) / 180) * radius + radius * 0.7;
+              
+              // Scale and visual hierarchy for mobile
+              const scale = isActive ? 1.25 : 0.75;
+              const opacity = isActive ? 1 : 0.6;
+              const zIndex = isActive ? 50 : 10 - Math.abs(index - activeIndex);
+
+              return (
+                <div
+                  key={artist.id}
+                  className={`absolute transition-all duration-[1500ms] ease-in-out`}
+                  style={{
+                    transform: `translate(${x}px, ${y}px) scale(${scale})`,
+                    opacity,
+                    zIndex,
+                  }}
+                >
+                  <div
+                    className={`rounded-full overflow-hidden border-2 flex-shrink-0 ${
+                      isActive ? "w-20 h-20 border-yellow-400 shadow-[0_0_25px_rgba(250,204,21,0.7)]" : "w-16 h-16 border-gray-500 shadow-md"
+                    }`}
+                  >
+                    <img
+                      src={artist.image}
+                      alt={artist.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
-        )}
+        </div>
       </div>
 
-      {/* DESKTOP LAYOUT - 3 COLUMN GRID */}
-      <div className="hidden md:grid relative z-20 h-full w-full grid-cols-[0.9fr_1.3fr_1.3fr] gap-8 px-8 py-0 overflow-hidden">
-        {/* LEFT PANEL - Artist Info */}
-        <div className="flex flex-col justify-center items-start gap-4 text-left h-full overflow-y-auto pr-4">
+      {/* DESKTOP LAYOUT - 2 COLUMN GRID */}
+      <div className="hidden md:grid relative z-10 h-full w-full grid-cols-[1fr_1.2fr] gap-12 px-12 py-8 overflow-hidden pb-32">
+        
+        {/* LEFT PANEL - TEXT CONTENT */}
+        <div className="flex flex-col justify-start gap-8 h-full overflow-y-auto pr-4 hide-scrollbar">
           <button
             onClick={() => navigate("/")}
-            className="flex items-center gap-1 text-lg text-yellow-400 hover:text-yellow-300 transition font-black"
+            className="flex items-center gap-1 text-base text-yellow-400 hover:text-yellow-300 transition font-black w-fit"
           >
             ← Back
           </button>
 
-          <div className="space-y-2 w-full">
-            <h1 className="text-5xl font-black leading-tight tracking-tight">
+          <div className="text-left">
+            <h1 className="text-7xl font-black mb-6 leading-tight text-white">
               {activeArtist.name}
             </h1>
-            <p className="text-lg text-yellow-400 capitalize font-bold">
-              {type.toUpperCase()}
-            </p>
+            <div className="w-20 h-1.5 bg-yellow-400 mb-8"></div>
           </div>
 
-          {activeArtist.location && (
-            <div className="space-y-2 border-t border-gray-700 pt-3 w-full">
-              <h3 className="text-sm font-black text-yellow-400 uppercase">Location</h3>
-              {(() => {
-                const [city, country] = activeArtist.location.split(", ");
-                return (
-                  <div className="text-sm text-gray-300">
-                    <p>{city}</p>
-                    <p>{country}</p>
-                  </div>
-                );
-              })()}
-            </div>
-          )}
-
-          <div className="space-y-2 border-t border-gray-700 pt-3 w-full">
-            <h3 className="text-sm font-black text-yellow-400 uppercase">About Artist</h3>
-            <p className="text-xs text-gray-300 leading-relaxed">
-              {activeArtist.bio}
-            </p>
-          </div>
-
-          {activeArtist.education && (
-            <div className="space-y-2 border-t border-gray-700 pt-3 w-full">
-              <h3 className="text-sm font-black text-yellow-400 uppercase">Education</h3>
-              <p className="text-xs text-gray-300 leading-relaxed">
-                {activeArtist.education}
+          <div className="space-y-6">
+            <div>
+              <p className="text-lg text-gray-100 leading-relaxed text-justify font-semibold">
+                {activeArtist.bio}
               </p>
             </div>
-          )}
-        </div>
 
-        {/* CENTER PANEL - Main Image & Carousel */}
-        <div className="flex items-end justify-center h-full relative pb-20">
-          {artists.map((artist, index) => {
-            const offset = index - activeIndex;
-            const isActive = offset === 0;
-
-            return (
-              <div
-                key={artist.id}
-                className="absolute transition-all duration-700 ease-out cursor-pointer"
-                onClick={() => isActive && navigate("/")}
-                style={{
-                  transform: `
-                    translateX(${offset * 100}px)
-                    translateY(${Math.abs(offset) * 25}px)
-                    scale(${isActive ? 1 : 0.75})
-                  `,
-                  opacity: Math.abs(offset) > 2 ? 0 : 1,
-                  zIndex: isActive ? 20 : 10,
-                }}
-              >
-                <div
-                  className={`w-24 h-24 rounded-full overflow-hidden border transition-all duration-500 ${
-                    isActive
-                      ? "ring-4 ring-yellow-400 shadow-yellow-400/40"
-                      : "border-white/40"
-                  }`}
-                >
-                  <img
-                    src={artist.image}
-                    alt={artist.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <p className="text-center text-xs mt-2 px-2">{artist.name}</p>
+            {activeArtist.location && (
+              <div className="space-y-3 border-t border-gray-600 pt-6">
+                <h3 className="text-xl font-bold text-yellow-400">📍 Location</h3>
+                <p className="text-base text-gray-100 leading-relaxed">
+                  {activeArtist.location}
+                </p>
               </div>
-            );
-          })}
-        </div>
+            )}
+          </div>
 
-        {/* RIGHT PANEL - Artwork Details */}
-        <div className="flex flex-col justify-center items-start gap-4 text-sm text-gray-200 text-left h-full overflow-y-auto pl-4">
-          {(artworkMeta[activeArtist.slug] && (() => {
+          {artworkMeta[activeArtist.slug] && (() => {
             const artworkSlug = Object.keys(artworkMeta[activeArtist.slug])[0];
             const artwork = artworkMeta[activeArtist.slug][artworkSlug];
             const artworkDetails = typeof artwork === 'string'
@@ -377,56 +322,95 @@ export default function ArtistsPage() {
               : artwork;
 
             return (
-              <div className="space-y-3 w-full">
-                <div className="space-y-2 w-full">
-                  <h3 className="text-sm font-black text-yellow-400 uppercase">Title</h3>
-                  <p className="text-xs text-gray-300">
-                    {artworkDetails.title || "Untitled"}
+              <div className="border-t border-gray-600 pt-6 pb-6">
+                <h3 className="text-xl font-bold text-yellow-400 mb-6">Featured Work</h3>
+                <div className="space-y-4">
+                  <p className="text-base text-gray-100 leading-relaxed font-semibold">
+                    <span className="text-yellow-400 font-bold text-lg">Title:</span> {artworkDetails.title || "Untitled"}
                   </p>
-                </div>
-
-                {artworkDetails.description && (
-                  <div className="space-y-2 border-t border-gray-700 pt-3 w-full">
-                    <h3 className="text-sm font-black text-yellow-400 uppercase">Description</h3>
-                    <p className="text-xs text-gray-300 leading-relaxed">
-                      {artworkDetails.description}
+                  {artworkDetails.description && (
+                    <p className="text-base text-gray-100 leading-relaxed font-semibold">
+                      <span className="text-yellow-400 font-bold text-lg">Description:</span> {artworkDetails.description}
                     </p>
-                  </div>
-                )}
-
-                {(artworkDetails.category || artworkDetails.style || artworkDetails.techniques || artworkDetails.material) && (
-                  <div className="space-y-2 border-t border-gray-700 pt-3 w-full">
-                    <h3 className="text-sm font-black text-yellow-400 uppercase">Details</h3>
-                    <div className="space-y-1 text-xs text-gray-300">
-                      {artworkDetails.category && <p>Category: {artworkDetails.category}</p>}
-                      {artworkDetails.style && <p>Style: {artworkDetails.style}</p>}
-                      {artworkDetails.techniques && <p>Techniques: {artworkDetails.techniques}</p>}
-                      {artworkDetails.material && <p>Material: {artworkDetails.material}</p>}
+                  )}
+                  {(artworkDetails.category || artworkDetails.style || artworkDetails.year) && (
+                    <div className="text-base text-gray-100 space-y-3">
+                      {artworkDetails.category && <p>📌 <span className="text-yellow-400 font-semibold text-lg">Category:</span> {artworkDetails.category}</p>}
+                      {artworkDetails.style && <p>🎭 <span className="text-yellow-400 font-semibold text-lg">Style:</span> {artworkDetails.style}</p>}
+                      {artworkDetails.year && <p>📅 <span className="text-yellow-400 font-semibold text-lg">Year:</span> {artworkDetails.year}</p>}
                     </div>
-                  </div>
-                )}
-
-                {(artworkDetails.size || artworkDetails.year) && (
-                  <div className="space-y-2 border-t border-gray-700 pt-3 w-full">
-                    <h3 className="text-sm font-black text-yellow-400 uppercase">Specs</h3>
-                    <div className="space-y-1 text-xs text-gray-300">
-                      {artworkDetails.size && <p>Size: {artworkDetails.size}</p>}
-                      {artworkDetails.year && <p>Year: {artworkDetails.year}</p>}
-                    </div>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             );
-          })()) || (
-            <div className="space-y-3 w-full">
-              <div className="space-y-2">
-                <h3 className="text-sm font-black text-yellow-400 uppercase">Overview</h3>
-                <p className="text-xs leading-relaxed">
-                  {activeArtist.name} is a dedicated {type} artist showcasing unique artistic vision.
-                </p>
-              </div>
+          })()}
+        </div>
+
+        {/* RIGHT PANEL - IMAGES */}
+        <div className="relative flex flex-col justify-start items-center h-full pt-12">
+          {/* Main Artist Image */}
+          <div className="flex justify-center items-center w-full max-w-full mb-12">
+            <div
+              className="relative w-full max-w-[520px] h-[550px] rounded-xl overflow-hidden border-4 border-yellow-400 shadow-2xl shadow-yellow-400/40 cursor-pointer hover:shadow-yellow-400/70 transition-all duration-300 flex items-center justify-center flex-shrink-0"
+            >
+              <img
+                src={activeArtist.image}
+                alt={activeArtist.name}
+                className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+              />
             </div>
-          )}
+          </div>
+        </div>
+
+        {/* Artist Carousel - Full Width Bottom Center */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex justify-center items-center w-full">
+          <div className="relative w-screen h-80 flex justify-center items-center">
+            {artists.map((artist, index) => {
+              const isActive = index === activeIndex;
+              const totalItems = artists.length;
+              
+              // Create rotating semicircle orbit effect
+              const angleStep = 180 / (totalItems - 1);
+              const baseAngle = index * angleStep - 90;
+              
+              // Add rotation offset based on activeIndex for orbital motion
+              const rotationOffset = activeIndex * angleStep;
+              const angle = baseAngle - rotationOffset;
+              
+              const radius = 340;
+              
+              // Calculate x, y position on the rotating semicircle
+              const x = Math.cos((angle * Math.PI) / 180) * radius;
+              const y = Math.sin((angle * Math.PI) / 180) * radius + radius;
+              
+              // Scale and visual hierarchy
+              const scale = isActive ? 1.4 : 0.8;
+              const opacity = isActive ? 1 : 0.7;
+              const zIndex = isActive ? 50 : 10 - Math.abs(index - activeIndex);
+
+              return (
+                <div
+                  key={artist.id}
+                  className={`absolute transition-all duration-[1500ms] ease-in-out cursor-pointer`}
+                  style={{
+                    transform: `translate(${x}px, ${y}px) scale(${scale})`,
+                    opacity,
+                    zIndex,
+                  }}
+                >
+                  <div
+                    className={`rounded-full overflow-hidden border-3 flex-shrink-0 ${isActive ? "w-32 h-32 border-yellow-400 shadow-[0_0_30px_rgba(250,204,21,0.8)]" : "w-24 h-24 border-gray-500 hover:border-yellow-300 shadow-lg"}`}
+                  >
+                    <img
+                      src={artist.image}
+                      alt={artist.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </div>
     </div>

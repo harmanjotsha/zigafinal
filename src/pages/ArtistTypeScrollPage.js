@@ -2,6 +2,9 @@ import { useEffect, useState, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 // import logo from "../assets/images/Logo.png";
 
+import artistsData from "../data/artists";
+import artworkMeta from "../data/artworkMeta";
+
 import paintingImg from "../assets/images/artist-types/paintings.jpg";
 import sculptureImg from "../assets/images/artist-types/sculpture.jpg";
 import photographyImg from "../assets/images/artist-types/photography.jpg";
@@ -227,15 +230,10 @@ export default function ArtistTypeScrollPage() {
       <div className="hidden md:block absolute inset-0 z-0 overflow-hidden">
         <img
           src={artistTypes[activeIndex].image}
-          alt="background-blur"
-          className="absolute inset-0 w-full h-full object-cover blur-xl scale-110"
-        />
-        <img
-          src={artistTypes[activeIndex].image}
           alt="background"
-          className="absolute inset-0 w-full h-full object-contain"
+          className="absolute inset-0 w-full h-full object-cover blur-sm opacity-85"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/60 to-black/80" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/20 via-black/10 to-black/20" />
       </div>
 
       {/* MOBILE GRADIENT OVERLAY */}
@@ -253,220 +251,234 @@ export default function ArtistTypeScrollPage() {
         </div>
       </div>
 
-      {/* MOBILE LAYOUT - VERTICAL STACKING */}
-      <div className="md:hidden relative z-10 w-full pt-4 pb-6 px-4 flex flex-col gap-4 overflow-y-auto show-scrollbar" style={{ height: 'calc(100vh - 128px)' }}>
-        {/* Title & Type */}
-        <div className="space-y-2 text-center">
-          <h2 className="text-2xl font-black">{artistTypes[activeIndex].label}</h2>
-          <p className="text-xs text-yellow-400 font-bold uppercase tracking-wider">{artistTypes[activeIndex].type}</p>
-        </div>
-
-        {/* Main Image Circle - Clickable to see artists in this category */}
-        <div className="flex justify-center cursor-pointer" onClick={() => navigate(`/artists/${artistTypes[activeIndex].slug}`)}>
-          <div className="w-40 h-40 rounded-full overflow-hidden border-4 border-yellow-400 shadow-lg shadow-yellow-400/50 hover:shadow-yellow-400 hover:shadow-2xl transition-all">
-            <img src={artistTypes[activeIndex].image} alt={artistTypes[activeIndex].label} className="w-full h-full object-cover" />
+      {/* MOBILE LAYOUT - Same 2 Column Structure (Responsive) */}
+      <div className="md:hidden relative z-10 h-full w-full grid grid-cols-1 gap-6 px-4 py-8 overflow-y-auto pb-32">
+        
+        {/* LEFT PANEL – TEXT CONTENT */}
+        <div className="flex flex-col justify-start gap-6 h-full">
+          <div className="text-center">
+            <h1 className="text-4xl font-black mb-3 leading-tight">
+              {artistTypes[activeIndex].label}
+            </h1>
+            <div className="w-12 h-1 bg-yellow-400 mx-auto mb-4"></div>
           </div>
-        </div>
 
-        {/* Description - What is it? */}
-        <div className="space-y-2">
-          <h3 className="text-xs font-black text-yellow-400 uppercase">What is it?</h3>
-          <div className="overflow-x-auto show-scrollbar">
-            <p className="text-xs text-gray-300 leading-relaxed text-justify whitespace-normal">
+          {/* Main Description in Paragraph Format */}
+          <div className="space-y-3">
+            <p className="text-sm text-gray-100 leading-relaxed text-justify font-semibold">
               {artistTypes[activeIndex].description}
             </p>
+            
+            <p className="text-sm text-gray-100 leading-relaxed text-justify font-semibold">
+              This medium encompasses various techniques including {artistTypes[activeIndex].techniques}. Artists working in {artistTypes[activeIndex].label.toLowerCase()} utilize professional tools and software such as {artistTypes[activeIndex].tools.split(",")[0]}, {artistTypes[activeIndex].tools.split(",")[1]}, and other specialized equipment to bring their creative visions to life.
+            </p>
+
+            <p className="text-sm text-gray-100 leading-relaxed text-justify font-semibold">
+              The applications of {artistTypes[activeIndex].label.toLowerCase()} are diverse and extensive, including {artistTypes[activeIndex].applications}. This art form is valued for its {artistTypes[activeIndex].keyFeatures?.toLowerCase()}, making it highly versatile across industries.
+            </p>
+          </div>
+
+          {/* Artwork Types and Statistics */}
+          <div className="border-t border-gray-600 pt-4">
+            <h3 className="text-lg font-bold text-yellow-400 mb-3">Artwork Collection</h3>
+            <div className="space-y-2">
+              <p className="text-sm text-gray-100 leading-relaxed font-semibold">
+                <span className="text-yellow-400 font-bold">Total Artworks in Collection:</span> {Object.keys(artworkMeta).filter(artist => {
+                  const artistData = artistsData.find(a => a.slug === artist);
+                  return artistData && artistData.types && artistData.types.includes(artistTypes[activeIndex].slug.toLowerCase());
+                }).length} pieces
+              </p>
+              <p className="text-sm text-gray-100 leading-relaxed font-semibold">
+                <span className="text-yellow-400 font-bold">Featured Artists:</span> Multiple talented artists specializing in {artistTypes[activeIndex].label.toLowerCase()}
+              </p>
+              <p className="text-sm text-gray-100 leading-relaxed font-semibold">
+                <span className="text-yellow-400 font-bold">Art Styles:</span> Ranging from contemporary to traditional, each piece reflects unique artistic vision and technical mastery.
+              </p>
+            </div>
           </div>
         </div>
 
-        {/* Primary Use - Medium Type */}
-        <div className="space-y-2 border-t border-gray-600 pt-3">
-          <h3 className="text-xs font-black text-yellow-400 uppercase">Medium Type</h3>
-          <p className="text-xs text-gray-300 leading-relaxed">
-            {artistTypes[activeIndex].type} is part of our curated art collection featuring diverse artistic expressions.
-          </p>
-        </div>
-
-        {/* Tools & Materials */}
-        <div className="space-y-2 border-t border-gray-600 pt-3">
-          <h3 className="text-xs font-black text-yellow-400 uppercase">Tools & Materials</h3>
-          <div className="overflow-x-auto show-scrollbar">
-            <p className="text-xs text-gray-300 leading-relaxed whitespace-normal">
-              {artistTypes[activeIndex].tools}
-            </p>
-          </div>
-        </div>
-
-        {/* Techniques */}
-        <div className="space-y-2 border-t border-gray-600 pt-3">
-          <h3 className="text-xs font-black text-yellow-400 uppercase">Techniques</h3>
-          <div className="overflow-x-auto show-scrollbar">
-            <p className="text-xs text-gray-300 leading-relaxed whitespace-normal">
-              {artistTypes[activeIndex].techniques}
-            </p>
-          </div>
-        </div>
-
-        {/* Applications */}
-        <div className="space-y-2 border-t border-gray-600 pt-3">
-          <h3 className="text-xs font-black text-yellow-400 uppercase">Applications</h3>
-          <div className="overflow-x-auto show-scrollbar">
-            <p className="text-xs text-gray-300 leading-relaxed whitespace-normal">
-              {artistTypes[activeIndex].applications}
-            </p>
-          </div>
-        </div>
-
-        {/* Key Features */}
-        <div className="space-y-2 border-t border-gray-600 pt-3">
-          <h3 className="text-xs font-black text-yellow-400 uppercase">Key Features</h3>
-          <div className="overflow-x-auto show-scrollbar">
-            <p className="text-xs text-gray-300 leading-relaxed whitespace-normal">
-              {artistTypes[activeIndex].keyFeatures}
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* DESKTOP LAYOUT - 3 COLUMN GRID */}
-      <div className="hidden md:grid relative z-10 h-full w-full grid-cols-[1fr_2fr_1fr] gap-8 px-10 py-0 overflow-hidden">
-
-        {/* LEFT PANEL – DETAILED INFO */}
-        <div className="flex flex-col justify-start items-start gap-4 mt-20 px-3 py-6 h-full overflow-y-auto">
-          <div className="text-xs tracking-[0.2em] text-yellow-400 font-bold mb-4">
-            CATEGORY GUIDE
+        {/* RIGHT PANEL – IMAGES */}
+        <div className="relative flex flex-col justify-start items-center">
+          {/* Main Image - Top Aligned */}
+          <div className="flex justify-center items-center w-full">
+            <div
+              className="relative w-full max-w-[400px] h-[350px] rounded-xl overflow-hidden border-4 border-yellow-400 shadow-2xl shadow-yellow-400/40 cursor-pointer hover:shadow-yellow-400/70 transition-all duration-300 flex items-center justify-center flex-shrink-0"
+              onClick={() => !isInnerPage && navigate(`/artists/${artistTypes[activeIndex].slug}`)}
+            >
+              <img
+                src={artistTypes[activeIndex].image}
+                alt={artistTypes[activeIndex].label}
+                className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+              />
+            </div>
           </div>
 
-          {/* Category Header */}
-          <div className="space-y-2">
-            <h3 className="text-xs font-bold text-yellow-400">WHAT IS IT?</h3>
-            <p className="text-xs text-gray-200 leading-relaxed max-w-xs">
-              {artistTypes[activeIndex].label} is part of our curated art collection featuring diverse artistic expressions.
-            </p>
-          </div>
-
-          {/* Primary Application */}
-          <div className="space-y-2 border-t border-gray-700 pt-3">
-            <h3 className="text-xs font-bold text-yellow-400">PRIMARY USE</h3>
-            <p className="text-xs text-gray-200 leading-relaxed max-w-xs">
-              {artistTypes[activeIndex].applications?.split(",")[0] || "Artistic expression"}
-            </p>
-          </div>
-
-          {/* Complexity Level */}
-          <div className="space-y-2 border-t border-gray-700 pt-3">
-            <h3 className="text-xs font-bold text-yellow-400">SKILL LEVEL</h3>
-            <p className="text-xs text-gray-200 leading-relaxed max-w-xs">
-              Beginner to Advanced - Artists develop expertise over time with practice and experience.
-            </p>
-          </div>
-
-          {/* Timeline */}
-          <div className="space-y-2 border-t border-gray-700 pt-3">
-            <h3 className="text-xs font-bold text-yellow-400">TIME TO CREATE</h3>
-            <p className="text-xs text-gray-200 leading-relaxed max-w-xs">
-              Varies from hours to months depending on complexity, size, and artistic vision.
-            </p>
-          </div>
-
-          {/* Cost Range */}
-          <div className="space-y-2 border-t border-gray-700 pt-3">
-            <h3 className="text-xs font-bold text-yellow-400">INVESTMENT</h3>
-            <p className="text-xs text-gray-200 leading-relaxed max-w-xs">
-              From affordable to high-end. Quality varies based on materials and artist expertise.
-            </p>
-          </div>
-
-          {/* History */}
-          <div className="space-y-2 border-t border-gray-700 pt-3 pb-6">
-            <h3 className="text-xs font-bold text-yellow-400">HERITAGE</h3>
-            <p className="text-xs text-gray-200 leading-relaxed max-w-xs">
-              Combines traditional artistry with contemporary techniques, bridging classic and modern expression.
-            </p>
-          </div>
-        </div>
-
-        {/* CENTER – CIRCLES */}
-        <div className="
-          relative w-full
-          flex items-end justify-center
-          pb-20"
-        >
-          <div className="relative w-full h-32">
+          {/* Mobile Thumbnail Carousel - Smooth Semicircle Orbit */}
+          <div className="relative w-full h-56 flex justify-center items-center mt-6">
             {artistTypes.map((type, index) => {
-              const offset = index - activeIndex;
-              const x = offset * 190;
-              const y = Math.abs(offset) * 80;
-              const scale = offset === 0 ? 1 : 0.7;
-              const opacity = Math.abs(offset) > 2 ? 0 : 1;
-              const isActive = offset === 0;
+              const isActive = index === activeIndex;
+              const totalItems = artistTypes.length;
+              
+              // Create rotating semicircle orbit effect for mobile
+              const angleStep = 180 / (totalItems - 1);
+              const baseAngle = index * angleStep - 90;
+              
+              // Add rotation offset based on activeIndex for orbital motion
+              const rotationOffset = activeIndex * angleStep;
+              const angle = baseAngle - rotationOffset;
+              
+              const radius = 140;
+              
+              // Calculate x, y position on the rotating semicircle
+              const x = Math.cos((angle * Math.PI) / 180) * radius;
+              const y = Math.sin((angle * Math.PI) / 180) * radius + radius * 0.7;
+              
+              // Scale and visual hierarchy for mobile
+              const scale = isActive ? 1.2 : 0.7;
+              const opacity = isActive ? 1 : 0.6;
+              const zIndex = isActive ? 50 : 10 - Math.abs(index - activeIndex);
 
               return (
                 <div
-                  key={type.label}
-                  onClick={() =>
-                    offset === 0 && !isInnerPage && navigate(`/artists/${type.slug}`)
-                  }
-                  className={`absolute left-1/2 -translate-x-1/2 transition-all duration-500 ease-out ${isInnerPage ? 'cursor-default' : 'cursor-pointer'}`}
+                  key={type.slug}
+                  className={`absolute transition-all duration-[1500ms] ease-in-out`}
                   style={{
-                    bottom: '0px',
                     transform: `translate(${x}px, ${y}px) scale(${scale})`,
                     opacity,
-                    zIndex: 10 - Math.abs(offset),
+                    zIndex,
                   }}
                 >
                   <div
-                    className={`artist-circle w-28 h-28 rounded-full overflow-hidden shadow-xl transition-all duration-500 ${isActive ? "ring-4 ring-yellow-400 shadow-yellow-400/40" : ""}`}
+                    className={`rounded-full overflow-hidden border-2 ${
+                      isActive ? "w-16 h-16 border-yellow-400 shadow-[0_0_20px_rgba(250,204,21,0.7)]" : "w-12 h-12 border-gray-500 shadow-md"
+                    }`}
                   >
-                    <img src={type.image} alt={type.label} className="w-full h-full object-cover" />
-                  </div>
-
-                  <div className="mt-2 text-center text-sm drop-shadow-lg">
-                    {type.label}
+                    <img
+                      src={type.image}
+                      alt={type.label}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                 </div>
               );
             })}
           </div>
         </div>
+      </div>
 
-        {/* RIGHT PANEL */}
-        <div className="flex flex-col justify-start items-center gap-6 mt-20 px-4 sm:px-6 md:px-8 w-full h-full overflow-y-auto">
-          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-semibold leading-relaxed text-center">
-            {artistTypes[activeIndex].label}
-          </h2>
-          
-          <p className="text-sm text-gray-100 leading-relaxed text-center max-w-3xl">
-            {artistTypes[activeIndex].description}
-          </p>
+      {/* DESKTOP LAYOUT - 2 COLUMN GRID */}
+      <div className="hidden md:grid relative z-10 h-full w-full grid-cols-[1fr_1fr] gap-16 px-16 py-12 overflow-hidden">
 
-          {/* Type */}
-          <div className="w-full border-t border-gray-600 pt-4">
-            <h3 className="text-sm font-bold text-yellow-400 mb-2">MEDIUM TYPE</h3>
-            <p className="text-sm text-gray-100">{artistTypes[activeIndex].type}</p>
+        {/* LEFT PANEL – TEXT CONTENT */}
+        <div className="flex flex-col justify-start gap-8 h-full overflow-y-auto pr-6">
+          <div className="text-center">
+            <h1 className="text-6xl font-black mb-4 leading-tight">
+              {artistTypes[activeIndex].label}
+            </h1>
+            <div className="w-16 h-1 bg-yellow-400 mx-auto mb-6"></div>
           </div>
 
-          {/* Tools */}
-          <div className="w-full border-t border-gray-600 pt-4">
-            <h3 className="text-sm font-bold text-yellow-400 mb-2">TOOLS & MATERIALS</h3>
-            <p className="text-xs text-gray-100 leading-relaxed">{artistTypes[activeIndex].tools}</p>
+          {/* Main Description in Paragraph Format */}
+          <div className="space-y-4">
+            <p className="text-base text-gray-100 leading-relaxed text-justify font-semibold">
+              {artistTypes[activeIndex].description}
+            </p>
+            
+            <p className="text-base text-gray-100 leading-relaxed text-justify font-semibold">
+              This medium encompasses various techniques including {artistTypes[activeIndex].techniques}. Artists working in {artistTypes[activeIndex].label.toLowerCase()} utilize professional tools and software such as {artistTypes[activeIndex].tools.split(",")[0]}, {artistTypes[activeIndex].tools.split(",")[1]}, and other specialized equipment to bring their creative visions to life.
+            </p>
+
+            <p className="text-base text-gray-100 leading-relaxed text-justify font-semibold">
+              The applications of {artistTypes[activeIndex].label.toLowerCase()} are diverse and extensive, including {artistTypes[activeIndex].applications}. This art form is valued for its {artistTypes[activeIndex].keyFeatures?.toLowerCase()}, making it highly versatile across industries.
+            </p>
           </div>
 
-          {/* Techniques */}
-          <div className="w-full border-t border-gray-600 pt-4">
-            <h3 className="text-sm font-bold text-yellow-400 mb-2">TECHNIQUES</h3>
-            <p className="text-xs text-gray-100 leading-relaxed">{artistTypes[activeIndex].techniques}</p>
+          {/* Artwork Types and Statistics */}
+          <div className="border-t border-gray-600 pt-6">
+            <h3 className="text-lg font-bold text-yellow-400 mb-4">Artwork Collection</h3>
+            <div className="space-y-3">
+              <p className="text-sm text-gray-100 leading-relaxed font-semibold">
+                <span className="text-yellow-400 font-bold">Total Artworks in Collection:</span> {Object.keys(artworkMeta).filter(artist => {
+                  const artistData = artistsData.find(a => a.slug === artist);
+                  return artistData && artistData.types && artistData.types.includes(artistTypes[activeIndex].slug.toLowerCase());
+                }).length} pieces
+              </p>
+              <p className="text-sm text-gray-100 leading-relaxed font-semibold">
+                <span className="text-yellow-400 font-bold">Featured Artists:</span> Multiple talented artists specializing in {artistTypes[activeIndex].label.toLowerCase()}
+              </p>
+              <p className="text-sm text-gray-100 leading-relaxed font-semibold">
+                <span className="text-yellow-400 font-bold">Art Styles:</span> Ranging from contemporary to traditional, each piece reflects unique artistic vision and technical mastery.
+              </p>
+            </div>
           </div>
+        </div>
 
-          {/* Applications */}
-          <div className="w-full border-t border-gray-600 pt-4">
-            <h3 className="text-sm font-bold text-yellow-400 mb-2">APPLICATIONS</h3>
-            <p className="text-xs text-gray-100 leading-relaxed">{artistTypes[activeIndex].applications}</p>
+        {/* RIGHT PANEL – IMAGES */}
+        <div className="relative flex flex-col justify-start items-center h-full pt-12">
+          {/* Main Image - Top Aligned */}
+          <div className="flex justify-center items-center w-full max-w-full">
+            <div
+              className="relative w-full max-w-[520px] h-[550px] rounded-xl overflow-hidden border-4 border-yellow-400 shadow-2xl shadow-yellow-400/40 cursor-pointer hover:shadow-yellow-400/70 transition-all duration-300 flex items-center justify-center flex-shrink-0"
+              onClick={() => !isInnerPage && navigate(`/artists/${artistTypes[activeIndex].slug}`)}
+            >
+              <img
+                src={artistTypes[activeIndex].image}
+                alt={artistTypes[activeIndex].label}
+                className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+              />
+            </div>
           </div>
+        </div>
 
-          {/* Key Features */}
-          <div className="w-full border-t border-gray-600 pt-4 pb-10">
-            <h3 className="text-sm font-bold text-yellow-400 mb-2">KEY FEATURES</h3>
-            <p className="text-xs text-gray-100 leading-relaxed">{artistTypes[activeIndex].keyFeatures}</p>
+        {/* IMAGE CAROUSEL - Full Width Bottom Center Semi-Circle */}
+        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-20 flex justify-center items-center">
+          <div className="relative w-screen h-80 flex justify-center items-center">
+            {artistTypes.map((type, index) => {
+              const isActive = index === activeIndex;
+              const totalItems = artistTypes.length;
+              
+              // Create rotating semicircle orbit effect
+              const angleStep = 180 / (totalItems - 1);
+              const baseAngle = index * angleStep - 90;
+              
+              // Add rotation offset based on activeIndex for orbital motion
+              const rotationOffset = activeIndex * angleStep;
+              const angle = baseAngle - rotationOffset;
+              
+              const radius = 280;
+              
+              // Calculate x, y position on the rotating semicircle
+              const x = Math.cos((angle * Math.PI) / 180) * radius;
+              const y = Math.sin((angle * Math.PI) / 180) * radius + radius;
+              
+              // Scale and visual effects
+              const scale = isActive ? 1.35 : 0.8;
+              const opacity = isActive ? 1 : 0.7;
+              const zIndex = isActive ? 50 : 10 - Math.abs(index - activeIndex);
+
+              return (
+                <div
+                  key={type.slug}
+                  className={`absolute transition-all duration-[1500ms] ease-in-out cursor-pointer`}
+                  style={{
+                    transform: `translate(${x}px, ${y}px) scale(${scale})`,
+                    opacity,
+                    zIndex,
+                  }}
+                >
+                  <div
+                    className={`rounded-full overflow-hidden border-3 flex-shrink-0 ${isActive ? "w-32 h-32 border-yellow-400 shadow-[0_0_30px_rgba(250,204,21,0.8)]" : "w-24 h-24 border-gray-500 shadow-lg hover:shadow-xl hover:border-yellow-300"}`}
+                  >
+                    <img
+                      src={type.image}
+                      alt={type.label}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
 

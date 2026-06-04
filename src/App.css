@@ -37,17 +37,17 @@
   }
 }
 
-/* App Content Wrapper - With navbar on all pages */
+/* App Content Wrapper - Without navbar */
 .app-content {
-  margin-top: 70px;
-  height: calc(100vh - 70px);
+  margin-top: 0;
+  height: 100vh;
   overflow: hidden;
 }
 
 @media (max-width: 768px) {
   .app-content {
-    margin-top: 60px;
-    height: calc(100vh - 60px);
+    margin-top: 0;
+    height: 100vh;
   }
 }
 
